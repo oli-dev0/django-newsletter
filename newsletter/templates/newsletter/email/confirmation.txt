@@ -1,0 +1,6 @@
+{{ site.name }}
+
+Please confirm that you want to receive updates from {{ site.name }}:
+{{ confirmation_url }}
+
+This confirmation link is valid for 24 hours.

@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}{% endblock %}
+{% block content %}
+  <div class="newsletter-admin-action">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <p><strong>{{ subscription.email }}</strong> · {{ subscription.newsletter_site.name }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="button button--primary">{% trans "Confirm" %}</button>
+      <a class="button button--secondary" href="{% url 'admin:newsletter_subscription_change' subscription.pk %}">{% trans "Cancel" %}</a>
+    </form>
+  </div>
+{% endblock %}

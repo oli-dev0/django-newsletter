@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}{% endblock %}
+{% block content %}
+  <div class="newsletter-admin-preview">
+    <h1>{% trans "Campaign preview" %}: {{ campaign.subject }}</h1>
+    <p><a class="button" href="{% url 'admin:newsletter_campaign_change' campaign.pk %}">{% trans "Back to campaign" %}</a></p>
+    {% if rendered %}
+      <h2>{% trans "HTML email preview" %}</h2>
+      <div class="newsletter-admin-preview__email-frame">
+        {# srcdoc is an HTML attribute context, so keep the explicit force_escape boundary and sandbox. #}
+        <iframe class="newsletter-admin-preview__email" title="{% trans 'HTML email preview' %}" sandbox="" srcdoc="{{ rendered.html_message|force_escape }}"></iframe>
+      </div>
+      <h2>{% trans "Plain-text alternative" %}</h2>
+      <pre class="newsletter-admin-preview__plain-text">{{ rendered.message }}</pre>
+    {% else %}
+      <div class="newsletter-email-template-warning" role="alert">
+        <h2>{% trans "Email template unavailable" %}</h2>
+        <p>{{ template_error }}</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+{% block object-tools-items %}
+  {% if original and newsletter_template_preview_url %}<li><a href="{{ newsletter_template_preview_url }}">{% trans "Preview email template" %}</a></li>{% endif %}
+  {{ block.super }}
+{% endblock %}

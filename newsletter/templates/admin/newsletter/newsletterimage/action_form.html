@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
+    &rsaquo; <a href="{{ image_changelist_url }}">{% translate "Images" %}</a>
+    &rsaquo; <a href="{{ image_change_url }}">{{ image.name }}</a>
+    &rsaquo; {% if action == 'delete' %}{% translate "Delete" %}{% else %}{% if image_available %}{% translate "Replace" %}{% else %}{% translate "Restore" %}{% endif %}{% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="newsletter-image-admin newsletter-image-admin--action">
+    <h1>{% if action == 'delete' %}{% translate "Delete image" %}{% else %}{% if image_available %}{% translate "Replace image" %}{% else %}{% translate "Restore image" %}{% endif %}{% endif %}</h1>
+    {% if action == 'delete' %}
+      <p>{% translate "Review the campaigns below before deleting this image." %}</p>
+      <p class="newsletter-image-admin__warning" role="alert">{% translate "Deleting this image file will make it unavailable to the campaigns listed below. Its URL will be retained for restoration." %}</p>
+    {% else %}
+      <p>{% translate "Review the campaigns below before replacing this image." %}</p>
+    {% endif %}
+
+    <section aria-labelledby="newsletter-image-action-usage-title">
+      <h2 id="newsletter-image-action-usage-title">{% translate "Campaigns using this image" %}</h2>
+      {% if hidden_usage %}
+        <p class="newsletter-image-admin__notice" role="alert">{% translate "You cannot manage this image because one or more campaigns are outside your current permission scope." %}</p>
+      {% elif usage_rows %}
+        <ul class="newsletter-image-admin__usage">
+          {% for row in usage_rows %}
+            <li>
+              <a href="{{ row.url }}">{{ row.campaign.subject }}</a>
+              <span>{{ row.campaign.newsletter_site.name }}</span>
+              <span>{{ row.campaign.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "This image is not currently used by any campaigns." %}</p>
+      {% endif %}
+    </section>
+
+    {% if can_mutate and not hidden_usage %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="button{% if action == 'delete' %} newsletter-image-admin__button--danger{% endif %}">{% if action == 'delete' %}{% translate "Delete image" %}{% else %}{% if image_available %}{% translate "Replace image" %}{% else %}{% translate "Restore image" %}{% endif %}{% endif %}</button>
+        <a class="button button--secondary" href="{{ image_change_url }}">{% translate "Cancel" %}</a>
+      </form>
+    {% else %}
+      <p><a class="button button--secondary" href="{{ image_change_url }}">{% translate "Back to image" %}</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

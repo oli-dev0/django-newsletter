@@ -1,0 +1,23 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}
+  {% if original %}
+    <li><a href="{% url 'admin:newsletter_campaign_preview' original.pk %}">Preview</a></li>
+    <li><a href="{% url 'admin:newsletter_campaign_test' original.pk %}">Send test</a></li>
+    {% if original.status == 'draft' %}
+      <li><a href="{% url 'admin:newsletter_campaign_schedule' original.pk %}">Schedule</a></li>
+      <li><a href="{% url 'admin:newsletter_campaign_send' original.pk %}">Send</a></li>
+    {% endif %}
+    {% if original.status == 'scheduled' %}
+      <li>
+        <form class="newsletter-cancel-schedule-form" method="post" action="{% url 'admin:newsletter_campaign_cancel_schedule' original.pk %}">
+          {% csrf_token %}
+          <button class="newsletter-cancel-schedule-button" type="submit">Cancel schedule</button>
+        </form>
+      </li>
+    {% endif %}
+    {% if original.status == 'completed_with_failures' %}
+      <li><a href="{% url 'admin:newsletter_campaign_retry_failures' original.pk %}">Retry failures</a></li>
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

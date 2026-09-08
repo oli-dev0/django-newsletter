@@ -1,0 +1,42 @@
+{% load i18n static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>{% blocktrans with site_name=site.name %}Subscribe to {{ site_name }}{% endblocktrans %}</title>
+    <link rel="stylesheet" href="{% static 'newsletter/public.css' %}">
+  </head>
+  <body>
+    <main class="newsletter-page" aria-labelledby="newsletter-title">
+      <section class="newsletter-panel">
+        <h1 id="newsletter-title">{{ site.public_heading }}</h1>
+        {% if site.public_description %}
+          <p class="newsletter-description">{{ site.public_description }}</p>
+        {% else %}
+          <p class="newsletter-description">{% trans "We will use your email address to send this website newsletter. You can unsubscribe at any time." %}</p>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="field-group">
+            <label for="id_email">{% trans "Email address" %}</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <p class="field-error" id="email-error" role="alert">{{ form.email.errors|striptags }}</p>
+            {% endif %}
+          </div>
+          {{ form.company }}
+          <button class="button button--primary" type="submit">{% trans "Subscribe" %} <span class="button__arrow" aria-hidden="true">➜</span></button>
+        </form>
+
+        <p class="privacy-note">
+          {% trans "We’ll use your email address to send this website’s newsletter. You can unsubscribe at any time." %}
+          <a href="{{ privacy_url }}">{% trans "Read the privacy information" %}</a>
+        </p>
+        <p><a href="{{ home_url }}">{% trans "Back to the website" %}</a></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+{% block extrahead %}{{ block.super }}<script src="{% url 'admin:jsi18n' %}"></script>{{ media.js }}{{ form.media.js }}{% endblock %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}<link rel="stylesheet" href="{% static 'admin/css/forms.css' %}">{% endblock %}
+{% block content %}
+  <div class="newsletter-admin-action">
+    <h1>{{ action_title }}</h1>
+    {% if action_description %}<p>{{ action_description }}</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.as_p }}
+      <button type="submit" class="button button--primary">{% trans "Confirm" %}</button>
+      <a class="button button--secondary" href="{% url 'admin:newsletter_campaign_change' campaign.pk %}">{% trans "Cancel" %}</a>
+    </form>
+  </div>
+{% endblock %}

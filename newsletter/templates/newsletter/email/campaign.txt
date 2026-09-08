@@ -1,0 +1,6 @@
+{{ brand.name }}
+{% if is_test %}
+This is a test message.
+{% endif %}
+
+{{ campaign_text }}

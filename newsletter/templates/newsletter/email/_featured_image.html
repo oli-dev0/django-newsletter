@@ -1,0 +1,6 @@
+{% if featured_image_url %}
+  {# Keep height fluid because a later replacement can change the aspect ratio at this stable URL. #}
+  <p style="margin:0 0 24px;text-align:center;">
+    <img src="{{ featured_image_url }}" alt="" style="display:block;width:100%;max-width:800px;height:auto;margin:0 auto;">
+  </p>
+{% endif %}

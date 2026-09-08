@@ -1,0 +1,301 @@
+{% extends "admin/base_site.html" %}
+{% load i18n l10n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'newsletter/admin/dashboard.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <meta name="robots" content="noindex, nofollow, noarchive">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{{ admin_index_url }}">{% translate "Home" %}</a>
+    &rsaquo; <a href="{{ newsletter_app_url }}">{% translate "Newsletter" %}</a>
+    &rsaquo; {{ title }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="newsletter-dashboard">
+    {% if dashboard_unavailable %}
+      <section class="newsletter-dashboard__section newsletter-dashboard__section--unavailable" aria-labelledby="newsletter-dashboard-unavailable-title">
+        <h2 id="newsletter-dashboard-unavailable-title">{% translate "Summary unavailable" %}</h2>
+        <p>{{ dashboard_error }}</p>
+        <p><a class="newsletter-dashboard__action" href="{{ newsletter_app_url }}">{% translate "Open the Newsletter section" %}</a></p>
+      </section>
+    {% else %}
+      <p class="newsletter-dashboard__intro">{% translate "Review newsletter subscribers, campaigns, delivery, and website readiness." %}</p>
+
+      <section class="newsletter-dashboard__scope" aria-labelledby="newsletter-dashboard-scope-title">
+        <h2 id="newsletter-dashboard-scope-title">{% translate "Dashboard scope" %}</h2>
+        <form class="newsletter-dashboard__filter" method="get">
+          <div class="newsletter-dashboard__field">
+            {{ filter_form.site.label_tag }}
+            {{ filter_form.site }}
+          </div>
+          <button class="newsletter-dashboard__action newsletter-dashboard__action--primary" type="submit">{% translate "Apply filter" %}</button>
+          {% if show_filter_reset %}
+            <a class="newsletter-dashboard__action newsletter-dashboard__action--secondary" href="{{ dashboard_url }}">{% translate "Reset" %}</a>
+          {% endif %}
+        </form>
+        <p class="newsletter-dashboard__current-scope">
+          <span>{% translate "Current website scope" %}:</span>
+          <strong>{{ current_scope }}</strong>
+        </p>
+        {% if invalid_filter %}
+          <p class="newsletter-dashboard__notice newsletter-dashboard__notice--warning" role="status">{{ filter_warning }}</p>
+        {% endif %}
+      </section>
+
+      {% if not has_visible_sites and not readiness.permitted %}
+        <p class="newsletter-dashboard__notice" role="status">
+          {{ no_sites_message }}
+          {% if site_add_url %}<a class="newsletter-dashboard__inline-link" href="{{ site_add_url }}">{% translate "Add newsletter website" %}</a>{% endif %}
+        </p>
+      {% endif %}
+
+      {% if global_delivery_warning %}
+        <p class="newsletter-dashboard__notice newsletter-dashboard__notice--warning" role="status">{{ global_delivery_warning }}</p>
+      {% endif %}
+
+      <section class="newsletter-dashboard__section newsletter-dashboard__section--attention" aria-labelledby="newsletter-dashboard-delivery-title">
+        <h2 id="newsletter-dashboard-delivery-title">{% translate "Delivery attention" %}</h2>
+        {% if not deliveries.permitted %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is unavailable with your current permissions." %}</p>
+        {% elif deliveries.unavailable %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is temporarily unavailable." %}</p>
+        {% elif deliveries.summary.total_count == 0 %}
+          <p class="newsletter-dashboard__empty">{% translate "No delivery history is available yet." %}</p>
+        {% else %}
+          <dl class="newsletter-dashboard__summary newsletter-dashboard__summary--delivery">
+            <div class="newsletter-dashboard__metric">
+              <dt>{% translate "Queued deliveries" %}</dt>
+              <dd class="{% if deliveries.summary.queued_count %}newsletter-dashboard__value--queued{% endif %}">
+                {% if deliveries.summary.history_url %}<a class="newsletter-dashboard__summary-link" href="{{ deliveries.summary.history_url }}">{% localize on %}{{ deliveries.summary.queued_count }}{% endlocalize %} <span class="newsletter-dashboard__sr-only">{% translate "queued deliveries" %}</span></a>{% else %}{% localize on %}{{ deliveries.summary.queued_count }}{% endlocalize %}{% endif %}
+              </dd>
+            </div>
+            <div class="newsletter-dashboard__metric">
+              <dt>{% translate "Failed deliveries" %}</dt>
+              <dd class="{% if deliveries.summary.failed_count %}newsletter-dashboard__value--failed{% endif %}">
+                {% if deliveries.summary.history_url %}<a class="newsletter-dashboard__summary-link" href="{{ deliveries.summary.history_url }}">{% localize on %}{{ deliveries.summary.failed_count }}{% endlocalize %} <span class="newsletter-dashboard__sr-only">{% translate "failed deliveries" %}</span></a>{% else %}{% localize on %}{{ deliveries.summary.failed_count }}{% endlocalize %}{% endif %}
+              </dd>
+            </div>
+          </dl>
+          {% if deliveries.summary.queued_count or deliveries.summary.failed_count %}
+            <ul class="newsletter-dashboard__records newsletter-dashboard__records--attention">
+              {% for delivery in deliveries.summary.campaign_rows %}
+                <li class="newsletter-dashboard__record {% if delivery.failed_count %}newsletter-dashboard__record--failed{% elif delivery.queued_count %}newsletter-dashboard__record--queued{% endif %}">
+                  {% if delivery.failed_count %}
+                    <img class="newsletter-dashboard__state-icon" src="{% static 'newsletter/admin/icons/error.svg' %}" alt="" aria-hidden="true">
+                  {% else %}
+                    <img class="newsletter-dashboard__state-icon" src="{% static 'newsletter/admin/icons/caution.svg' %}" alt="" aria-hidden="true">
+                  {% endif %}
+                  <div class="newsletter-dashboard__record-content">
+                    <h3 class="newsletter-dashboard__record-title"><a href="{{ delivery.delivery_url }}">{{ delivery.subject }}</a></h3>
+                    <dl class="newsletter-dashboard__record-fields">
+                      <div><dt>{% translate "Website" %}</dt><dd>{{ delivery.site_name }}</dd></div>
+                      <div><dt>{% translate "Queued" %}</dt><dd>{% localize on %}{{ delivery.queued_count }}{% endlocalize %}</dd></div>
+                      <div><dt>{% translate "Failed" %}</dt><dd>{% localize on %}{{ delivery.failed_count }}{% endlocalize %}</dd></div>
+                      <div>
+                        <dt>{% translate "Campaign updated" %}</dt>
+                        <dd>
+                          {% if delivery.updated_at %}<time datetime="{{ delivery.updated_at|date:"c" }}">{{ delivery.updated_at }}</time>{% else %}<span class="newsletter-dashboard__unavailable"><span class="newsletter-dashboard__sr-only">{% translate "Not available" %}</span>—</span>{% endif %}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="newsletter-dashboard__empty">{% translate "No queued or failed deliveries require attention." %}</p>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <section class="newsletter-dashboard__section" aria-labelledby="newsletter-dashboard-readiness-title">
+        <h2 id="newsletter-dashboard-readiness-title">{% translate "Website readiness" %}</h2>
+        {% if not readiness.permitted %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is unavailable with your current permissions." %}</p>
+        {% elif readiness.unavailable %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is temporarily unavailable." %}</p>
+        {% elif not readiness.has_sites %}
+          <p class="newsletter-dashboard__empty">{{ no_sites_message }}</p>
+          {% if site_add_url %}<p><a class="newsletter-dashboard__action newsletter-dashboard__action--secondary" href="{{ site_add_url }}">{% translate "Add newsletter website" %}</a></p>{% endif %}
+        {% elif readiness.summary.warnings %}
+          <ul class="newsletter-dashboard__records">
+            {% for warning in readiness.summary.warnings %}
+              <li class="newsletter-dashboard__record newsletter-dashboard__record--warning">
+                <img class="newsletter-dashboard__state-icon" src="{% static 'newsletter/admin/icons/caution.svg' %}" alt="" aria-hidden="true">
+                <div class="newsletter-dashboard__record-content">
+                  <h3 class="newsletter-dashboard__record-title">
+                    {% if warning.site_url %}<a href="{{ warning.site_url }}">{{ warning.site_name }}</a>{% else %}{{ warning.site_name }}{% endif %}
+                  </h3>
+                  <ul class="newsletter-dashboard__reasons">
+                    {% for reason in warning.reasons %}<li>{{ reason }}</li>{% endfor %}
+                  </ul>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% elif readiness.summary.ready %}
+          <p class="newsletter-dashboard__empty newsletter-dashboard__empty--ready">{% translate "All selected newsletter websites are ready." %}</p>
+        {% endif %}
+      </section>
+
+      <section class="newsletter-dashboard__section newsletter-dashboard__section--subscribers" aria-labelledby="newsletter-dashboard-subscribers-title">
+        <h2 id="newsletter-dashboard-subscribers-title">{% translate "Subscribers" %}</h2>
+        {% if not subscribers.permitted %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is unavailable with your current permissions." %}</p>
+        {% elif subscribers.unavailable %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is temporarily unavailable." %}</p>
+        {% elif not has_visible_sites %}
+          <p class="newsletter-dashboard__empty">{% translate "No subscriber data is available for this selection." %}</p>
+        {% else %}
+          {% if not subscribers.summary.total_count %}<p class="newsletter-dashboard__empty">{% translate "No subscriber data is available for this selection." %}</p>{% endif %}
+          <dl class="newsletter-dashboard__summary newsletter-dashboard__summary--subscribers">
+            <div class="newsletter-dashboard__metric">
+              <dt id="newsletter-dashboard-subscriber-active-label">{% translate "Active subscribers" %}</dt>
+              <dd>
+                <a
+                  class="newsletter-dashboard__summary-link"
+                  href="{{ subscribers.summary.active_url }}"
+                  aria-labelledby="newsletter-dashboard-subscriber-active-label newsletter-dashboard-subscriber-active-count"
+                ><span id="newsletter-dashboard-subscriber-active-count">{% localize on %}{{ subscribers.summary.active_count }}{% endlocalize %}</span></a>
+              </dd>
+            </div>
+            <div class="newsletter-dashboard__metric">
+              <dt id="newsletter-dashboard-subscriber-pending-label">{% translate "Pending confirmations" %}</dt>
+              <dd>
+                <a
+                  class="newsletter-dashboard__summary-link"
+                  href="{{ subscribers.summary.pending_url }}"
+                  aria-labelledby="newsletter-dashboard-subscriber-pending-label newsletter-dashboard-subscriber-pending-count"
+                ><span id="newsletter-dashboard-subscriber-pending-count">{% localize on %}{{ subscribers.summary.pending_count }}{% endlocalize %}</span></a>
+              </dd>
+            </div>
+            <div class="newsletter-dashboard__metric">
+              <dt id="newsletter-dashboard-subscriber-unsubscribed-label">{% translate "Unsubscribed" %}</dt>
+              <dd>
+                <a
+                  class="newsletter-dashboard__summary-link"
+                  href="{{ subscribers.summary.unsubscribed_url }}"
+                  aria-labelledby="newsletter-dashboard-subscriber-unsubscribed-label newsletter-dashboard-subscriber-unsubscribed-count"
+                ><span id="newsletter-dashboard-subscriber-unsubscribed-count">{% localize on %}{{ subscribers.summary.unsubscribed_count }}{% endlocalize %}</span></a>
+              </dd>
+            </div>
+            <div class="newsletter-dashboard__metric">
+              <dt id="newsletter-dashboard-subscriber-total-label">{% translate "Total subscriptions" %}</dt>
+              <dd>
+                <a
+                  class="newsletter-dashboard__summary-link"
+                  href="{{ subscribers.summary.total_url }}"
+                  aria-labelledby="newsletter-dashboard-subscriber-total-label newsletter-dashboard-subscriber-total-count"
+                ><span id="newsletter-dashboard-subscriber-total-count">{% localize on %}{{ subscribers.summary.total_count }}{% endlocalize %}</span></a>
+              </dd>
+            </div>
+          </dl>
+          {% if subscribers.summary.site_rows %}
+            <ul class="newsletter-dashboard__records newsletter-dashboard__records--subscribers">
+              {% for site in subscribers.summary.site_rows %}
+                <li class="newsletter-dashboard__record newsletter-dashboard__record--subscriber-site">
+                  <h3 class="newsletter-dashboard__record-title" id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-title">{{ site.site_name }}</h3>
+                  <dl class="newsletter-dashboard__record-fields">
+                    <div>
+                      <dt id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-active-label">{% translate "Active" %}</dt>
+                      <dd>
+                        <a
+                          class="newsletter-dashboard__inline-link"
+                          href="{{ site.active_url }}"
+                          aria-labelledby="newsletter-dashboard-subscriber-site-{{ site.site_id }}-title newsletter-dashboard-subscriber-site-{{ site.site_id }}-active-label newsletter-dashboard-subscriber-site-{{ site.site_id }}-active-count"
+                        ><span id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-active-count">{% localize on %}{{ site.active_count }}{% endlocalize %}</span></a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-pending-label">{% translate "Pending" %}</dt>
+                      <dd>
+                        <a
+                          class="newsletter-dashboard__inline-link"
+                          href="{{ site.pending_url }}"
+                          aria-labelledby="newsletter-dashboard-subscriber-site-{{ site.site_id }}-title newsletter-dashboard-subscriber-site-{{ site.site_id }}-pending-label newsletter-dashboard-subscriber-site-{{ site.site_id }}-pending-count"
+                        ><span id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-pending-count">{% localize on %}{{ site.pending_count }}{% endlocalize %}</span></a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-unsubscribed-label">{% translate "Unsubscribed" %}</dt>
+                      <dd>
+                        <a
+                          class="newsletter-dashboard__inline-link"
+                          href="{{ site.unsubscribed_url }}"
+                          aria-labelledby="newsletter-dashboard-subscriber-site-{{ site.site_id }}-title newsletter-dashboard-subscriber-site-{{ site.site_id }}-unsubscribed-label newsletter-dashboard-subscriber-site-{{ site.site_id }}-unsubscribed-count"
+                        ><span id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-unsubscribed-count">{% localize on %}{{ site.unsubscribed_count }}{% endlocalize %}</span></a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-total-label">{% translate "Total" %}</dt>
+                      <dd>
+                        <a
+                          class="newsletter-dashboard__inline-link"
+                          href="{{ site.total_url }}"
+                          aria-labelledby="newsletter-dashboard-subscriber-site-{{ site.site_id }}-title newsletter-dashboard-subscriber-site-{{ site.site_id }}-total-label newsletter-dashboard-subscriber-site-{{ site.site_id }}-total-count"
+                        ><span id="newsletter-dashboard-subscriber-site-{{ site.site_id }}-total-count">{% localize on %}{{ site.total_count }}{% endlocalize %}</span></a>
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <section class="newsletter-dashboard__section" aria-labelledby="newsletter-dashboard-campaigns-title">
+        <h2 id="newsletter-dashboard-campaigns-title">{% translate "Recent campaigns" %}</h2>
+        {% if not campaigns.permitted %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is unavailable with your current permissions." %}</p>
+        {% elif campaigns.unavailable %}
+          <p class="newsletter-dashboard__empty">{% translate "This summary is temporarily unavailable." %}</p>
+        {% elif not campaigns.rows %}
+          <p class="newsletter-dashboard__empty">{% translate "No campaigns have been created for this selection." %}</p>
+        {% else %}
+          <ul class="newsletter-dashboard__records">
+            {% for campaign in campaigns.rows %}
+              <li class="newsletter-dashboard__record">
+                <h3 class="newsletter-dashboard__record-title">
+                  {% if campaign.campaign_url %}<a href="{{ campaign.campaign_url }}">{{ campaign.subject }}</a>{% else %}{{ campaign.subject }}{% endif %}
+                </h3>
+                <dl class="newsletter-dashboard__record-fields">
+                  <div><dt>{% translate "Website" %}</dt><dd>{{ campaign.site_name }}</dd></div>
+                  <div><dt>{% translate "Status" %}</dt><dd><span class="newsletter-dashboard__status">{{ campaign.status }}</span></dd></div>
+                  <div>
+                    <dt>{% translate "Target" %}</dt>
+                    <dd>{% if campaign.target_count is not None %}{% localize on %}{{ campaign.target_count }}{% endlocalize %}{% else %}<span class="newsletter-dashboard__unavailable"><span class="newsletter-dashboard__sr-only">{% translate "Not available" %}</span>—</span>{% endif %}</dd>
+                  </div>
+                  <div>
+                    <dt>{% translate "Deliveries" %}</dt>
+                    <dd>
+                      {% if campaign.delivery_url %}<a class="newsletter-dashboard__inline-link" href="{{ campaign.delivery_url }}">{% localize on %}{{ campaign.delivery_count }}{% endlocalize %} <span class="newsletter-dashboard__sr-only">{% translate "delivery records" %}</span></a>{% else %}{% localize on %}{{ campaign.delivery_count }}{% endlocalize %}{% endif %}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{% translate "Updated" %}</dt>
+                    <dd>{% if campaign.updated_at %}<time datetime="{{ campaign.updated_at|date:"c" }}">{{ campaign.updated_at }}</time>{% else %}<span class="newsletter-dashboard__unavailable"><span class="newsletter-dashboard__sr-only">{% translate "Not available" %}</span>—</span>{% endif %}</dd>
+                  </div>
+                </dl>
+                {% if campaign.delivery_count %}
+                  <p class="newsletter-dashboard__delivery-summary">
+                    {% blocktranslate with pending=campaign.pending_count queued=campaign.queued_count sent=campaign.sent_count failed=campaign.failed_count skipped=campaign.skipped_count %}Pending {{ pending }} · queued {{ queued }} · sent {{ sent }} · failed {{ failed }} · skipped {{ skipped }}{% endblocktranslate %}
+                  </p>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

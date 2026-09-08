@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}{% endblock %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
+    &rsaquo; <a href="{{ image_changelist_url }}">{% translate "Images" %}</a>
+    &rsaquo; {{ image.name }}
+  </div>
+{% endblock %}
+{% block content %}
+  <div class="newsletter-image-admin">
+    <p><a class="button" href="{{ image_changelist_url }}">{% translate "Back to Images" %}</a></p>
+
+    <section class="newsletter-image-admin__summary" aria-labelledby="newsletter-image-summary-title">
+      <h2 id="newsletter-image-summary-title">{% translate "Image details" %}</h2>
+      <div class="newsletter-image-admin__preview">
+        {% if image_url %}
+          <img src="{{ image_url }}" alt="" aria-describedby="newsletter-image-name">
+        {% else %}
+          <p class="newsletter-image-admin__placeholder" role="status">{% if image_unavailable %}{% translate "Unavailable" %}{% else %}{% translate "Deleted" %}{% endif %}</p>
+        {% endif %}
+      </div>
+      <p id="newsletter-image-name"><strong>{% translate "Display name" %}:</strong> {{ image.name }}</p>
+      <dl class="newsletter-image-admin__details">
+        <div><dt>{% translate "Stable path" %}</dt><dd><code>{{ image.stable_path }}</code></dd></div>
+        <div><dt>{% translate "Availability" %}</dt><dd>{% if image_available %}{% translate "Available" %}{% elif image_unavailable %}{% translate "Unavailable" %}{% else %}{% translate "Deleted" %}{% endif %}</dd></div>
+        <div><dt>{% translate "Website" %}</dt><dd>{{ image.newsletter_site.name }}</dd></div>
+        <div><dt>{% translate "Dimensions" %}</dt><dd>{% if image.width and image.height %}{{ image.width }} × {{ image.height }}{% else %}{% translate "Not available" %}{% endif %}</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="newsletter-image-usage-title">
+      <h2 id="newsletter-image-usage-title">{% translate "Campaigns using this image" %}</h2>
+      {% if hidden_usage %}
+        <p class="newsletter-image-admin__notice" role="alert">{% translate "You cannot manage this image because one or more campaigns are outside your current permission scope." %}</p>
+      {% endif %}
+      {% if usage_rows %}
+        <ul class="newsletter-image-admin__usage">
+          {% for row in usage_rows %}
+            <li>
+              <a href="{{ row.url }}">{{ row.campaign.subject }}</a>
+              <span>{{ row.campaign.newsletter_site.name }}</span>
+              <span>{{ row.campaign.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "This image is not currently used by any campaigns." %}</p>
+      {% endif %}
+    </section>
+
+    {% if can_mutate and not hidden_usage %}
+      <div class="newsletter-image-admin__actions">
+        <a class="button" href="{{ replace_url }}">{% if image_available %}{% translate "Replace image" %}{% else %}{% translate "Restore image" %}{% endif %}</a>
+        {% if image_available %}<a class="button newsletter-image-admin__button--danger" href="{{ delete_file_url }}">{% translate "Delete image" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

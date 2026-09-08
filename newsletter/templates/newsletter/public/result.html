@@ -1,0 +1,57 @@
+{% load i18n static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <title>{% blocktrans with site_name=site.name %}Newsletter status for {{ site_name }}{% endblocktrans %}</title>
+    <link rel="stylesheet" href="{% static 'newsletter/public.css' %}">
+  </head>
+  <body>
+    <main class="newsletter-page" aria-labelledby="newsletter-result-title">
+      <section class="newsletter-panel">
+        <h1 id="newsletter-result-title">{% trans "Newsletter" %}</h1>
+        <div class="result-message" role="status" aria-live="polite">
+          {% if result == 'check-email' %}
+            <h2>{% trans "Check your email" %}</h2>
+            <p>{% trans "Check your email to confirm your subscription." %}</p>
+            <p>{% trans "This confirmation link is valid for 24 hours." %}</p>
+          {% elif result == 'subscribed' %}
+            <h2>{% trans "You’re subscribed" %}</h2>
+            <p>{% trans "You’re subscribed." %}</p>
+          {% elif result == 'confirmed' %}
+            <h2>{% trans "Subscription confirmed" %}</h2>
+            {% if site.confirmation_success_message %}
+              <p>{{ site.confirmation_success_message }}</p>
+            {% else %}
+              <p>{% trans "Your subscription is confirmed." %}</p>
+            {% endif %}
+          {% elif result == 'already-confirmed' %}
+            <h2>{% trans "Already confirmed" %}</h2>
+            <p>{% trans "Your subscription is already confirmed." %}</p>
+          {% elif result == 'unsubscribed' %}
+            <h2>{% trans "You have been unsubscribed" %}</h2>
+            <p>{% trans "You have been unsubscribed." %}</p>
+          {% elif result == 'already-unsubscribed' %}
+            <h2>{% trans "Already unsubscribed" %}</h2>
+            <p>{% trans "You are already unsubscribed from this newsletter." %}</p>
+          {% elif result == 'expired' %}
+            <h2>{% trans "This link has expired" %}</h2>
+            <p>{% trans "This confirmation link has expired. Subscribe again to receive a new link." %}</p>
+          {% elif result == 'cooldown' %}
+            <h2>{% trans "Please wait" %}</h2>
+            <p>{% trans "Please wait before trying again." %}</p>
+          {% else %}
+            <h2>{% trans "This link is unavailable" %}</h2>
+            <p>{% trans "This link is invalid or no longer available." %}</p>
+          {% endif %}
+        </div>
+        {% if result == 'expired' or result == 'unavailable' or result == 'cooldown' %}
+          <p><a class="button button--primary" href="{{ subscribe_url }}">{% trans "Return to subscription" %}</a></p>
+        {% endif %}
+        <p><a href="{{ home_url }}">{% trans "Back to the website" %}</a></p>
+      </section>
+    </main>
+  </body>
+</html>

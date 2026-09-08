@@ -1,0 +1,6 @@
+{% extends "newsletter/email/_shell.html" %}
+{% block content %}
+  {% include "newsletter/email/_featured_image.html" %}
+  {% if is_test %}<p style="margin:0 0 16px;color:#7f858e;font-size:13px;">This is a test message.</p>{% endif %}
+  <div>{{ campaign_html }}</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <style>
+      :root { color-scheme: dark; supported-color-schemes: dark; }
+      body { margin: 0 !important; padding: 0 !important; background: #111213; color: #f3f4f6; font-family: Arial, sans-serif; line-height: 1.5; }
+      a { color: #f3f4f6; font-weight: 700; text-decoration: underline; text-decoration-color: #7f858e; }
+      .showcase-email-confirm-button,
+      .showcase-email-confirm-button a { background-color: #c5ee71 !important; color: #141909 !important; }
+      @media screen and (max-width: 640px) {
+        .showcase-email-frame { width: 100% !important; }
+        .showcase-email-padding { padding-left: 20px !important; padding-right: 20px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin:0;padding:0;background:#111213;color:#f3f4f6;font-family:Arial,sans-serif;line-height:1.5;">
+    <table class="showcase-site-email" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#111213;">
+      <tr><td align="center" style="padding:32px 16px;">
+        <table class="showcase-email-frame" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#121314;">
+          <tr>
+            <td class="showcase-email-padding" style="padding:26px 32px;background:#121314;color:#f3f4f6;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  {% if brand.email_logo_url %}<td valign="middle" style="padding:0 16px 0 0;"><img src="{{ brand.email_logo_url }}" alt="{{ brand.email_logo_alt }}" style="display:block;max-width:180px;max-height:64px;"></td>{% endif %}
+                  <td valign="middle"><p style="margin:0;color:#f3f4f6;font-size:20px;line-height:1.25;font-weight:700;">{{ brand.email_header_text }}</p></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr><td height="2" bgcolor="#303238" style="height:2px;background:#303238;background:linear-gradient(to right, transparent, #303238 20%, #303238 80%, transparent);font-size:0;line-height:0;">&nbsp;</td></tr>
+          <tr><td class="showcase-email-padding" style="padding:32px;background:#121314;color:#f3f4f6;">{% block content %}{% endblock %}</td></tr>
+          <tr><td height="2" bgcolor="#303238" style="height:2px;background:#303238;background:linear-gradient(to right, transparent, #303238 20%, #303238 80%, transparent);font-size:0;line-height:0;">&nbsp;</td></tr>
+          <tr>
+            <td class="showcase-email-padding" style="padding:24px 32px;background:#121314;color:#a6abb3;font-size:13px;line-height:1.5;">
+              {% if unsubscribe_href %}
+                <p style="margin:0;">
+                  <a href="{{ unsubscribe_href }}" style="color:#f3f4f6;font-weight:700;text-decoration:underline;text-decoration-color:#7f858e;">Unsubscribe</a>
+                </p>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>

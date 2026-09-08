@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block extrastyle %}{{ block.super }}{{ media.css }}{% endblock %}
+{% block content %}
+  <div class="newsletter-admin-action">
+    <h1>{{ title }}</h1>
+    <p>{% trans "This removes each selected site subscription and its retained raw email rows. Other site subscriptions are not changed." %}</p>
+    <ul>
+      {% for subscription in subscriptions %}
+        <li>{{ subscription.email }} · {{ subscription.newsletter_site.name }}</li>
+      {% endfor %}
+    </ul>
+    <form method="post">
+      {% csrf_token %}
+      {% for subscription in subscriptions %}
+        <input type="hidden" name="{{ action_checkbox_name }}" value="{{ subscription.pk }}">
+      {% endfor %}
+      <input type="hidden" name="action" value="delete_selected">
+      <input type="hidden" name="post" value="yes">
+      <input type="hidden" name="select_across" value="{{ select_across }}">
+      <button type="submit" class="button button--primary">{% trans "Confirm" %}</button>
+      <a class="button button--secondary" href="{% url 'admin:newsletter_subscription_changelist' %}">{% trans "Cancel" %}</a>
+    </form>
+  </div>
+{% endblock %}
