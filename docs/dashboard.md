@@ -65,5 +65,5 @@ permission combinations, navigation visibility, site scoping, subscriber and
 campaign summaries, delivery attention, readiness warnings, links, empty
 states, partial failures, complete failure, cache headers, and noindex behavior.
 
-No Playwright test currently covers the dashboard's responsive layout or
-keyboard flow; those remain browser-verification gaps.
+The dashboard's responsive layout and keyboard flow have no automated
+coverage; those remain browser-verification gaps.

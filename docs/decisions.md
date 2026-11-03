@@ -122,6 +122,6 @@ with its visual presentation defined in code.
 - The Newsletter dashboard is implemented as a read-oriented, permission-scoped
   Admin page. Mutations remain in the existing model Admin pages; see
   [dashboard.md](./dashboard.md).
-- There is no DRF API, mobile app, or Playwright suite. Mailtrap Bulk
+- There is no DRF API or mobile app. Mailtrap Bulk
   unsubscribe webhook synchronization is implemented; other provider events
   remain out of scope.
