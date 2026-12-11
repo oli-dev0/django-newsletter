@@ -28,6 +28,17 @@
             {% endif %}
           </div>
           {{ form.company }}
+          {{ form.form_token }}
+          {% if verification_question %}
+            <div class="field-group">
+              <label for="id_verification_answer">{{ verification_question }}</label>
+              {{ form.verification_answer }}
+              {% if form.verification_answer.errors %}
+                <p class="field-error" role="alert">{{ form.verification_answer.errors|striptags }}</p>
+              {% endif %}
+              {{ form.verification_token }}
+            </div>
+          {% endif %}
           <button class="button button--primary" type="submit">{% trans "Subscribe" %} <span class="button__arrow" aria-hidden="true">➜</span></button>
         </form>
 

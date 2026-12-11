@@ -15,6 +15,7 @@ Important modules:
 | `selectors.py` | Reusable site, campaign, and delivery reads |
 | `views.py` / `forms.py` | Host-validated server-rendered public flows |
 | `webhook_views.py` / `webhook_services.py` | Signed Mailtrap unsubscribe ingestion and consent synchronization |
+| `abuse.py` | Signed form token and sum challenge for the subscribe form |
 | `tokens.py` | Purpose-separated signed confirmation/unsubscribe tokens |
 | `email_templates.py` | Settings-backed family resolution, identity, rendering, and safe availability errors |
 | `email_rendering.py` | Sanitization, snapshots, and HTML/plain-text rendering |
@@ -36,6 +37,15 @@ Confirmation requires an active site and enabled delivery; unsubscribe
 deliberately does not.
 
 Subscribe POST returns a bound form with status `400` for validation errors.
+Before any throttle record or email, the POST passes a human check
+(`abuse.py`, built on the shared `apps.core.form_abuse` helpers, which are not
+part of this showcase). The GET form carries a signed `form_token` recording
+when it was shown. A submission passes silently when the token is valid, at
+least 3 seconds old, and under an hour old. Otherwise (missing, tampered,
+rushed, or stale) the view re-renders the form with a simple sum; the signed
+`verification_token` is bound to the same nonce and valid for 10 minutes. A
+wrong answer shows an error and a fresh sum.
+
 Valid, throttled, or honeypot submissions redirect to a non-sensitive result
 state. Transactional pages set:
 

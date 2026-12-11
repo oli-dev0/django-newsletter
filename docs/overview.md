@@ -16,7 +16,7 @@ project should replace or remove these examples to match its own site registry.
 
 1. A visitor submits a site-owned or shared subscribe form.
 2. Django validates the site slug and request host, then checks CSRF, a
-   honeypot, and database-backed email/IP throttles.
+   honeypot, the human check, and database-backed email/IP throttles.
 3. With double opt-in enabled, Django stores one pending site-scoped
    subscription and queues a transactional confirmation email.
 4. A valid 24-hour, versioned confirmation token activates the subscription.

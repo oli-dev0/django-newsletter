@@ -35,6 +35,15 @@ Mailtrap from appending a duplicate footer. Mailtrap suppression remains the
 provider safeguard, and its signed unsubscribe webhook mirrors the event into
 the matching Django site subscription.
 
+## Quiet human check instead of a CAPTCHA
+
+Bots were submitting the subscribe form and triggering confirmation emails to
+strangers, which hurts sender reputation. The form carries a signed timestamp
+token; real visitors pass without seeing anything, and only rushed or
+tokenless submissions answer a simple sum. No third-party CAPTCHA, cookies, or
+stored visitor data are needed. The check runs before throttling and before any
+email is queued.
+
 ## Purpose-separated, fail-closed streams
 
 Confirmations use `transactional`; tests and campaigns use `bulk`. Missing or

@@ -19,6 +19,13 @@ class SubscriptionForm(forms.Form):
         widget=forms.EmailInput(attrs={'autocomplete': 'email'}),
     )
     company = forms.CharField(required=False, widget=forms.HiddenInput)
+    form_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    verification_token = forms.CharField(required=False, widget=forms.HiddenInput)
+    verification_answer = forms.CharField(
+        required=False,
+        max_length=10,
+        widget=forms.TextInput(attrs={'autocomplete': 'off', 'inputmode': 'numeric'}),
+    )
 
     def clean_email(self):
         return normalize_email_address(self.cleaned_data['email'])

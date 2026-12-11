@@ -13,7 +13,7 @@ This is a showcase of a newsletter system I built with Django. It covers the ful
 
 ## Built with privacy in mind
 
-The signup flow includes email confirmation, spam protection, secure links, and sensible rate limits. It does not keep raw visitor IP addresses, and subscriber data can be removed through the Admin when needed.
+The signup flow includes email confirmation, a hidden honeypot field, a quiet human check (a simple sum for bots and rushed submissions), secure links, and sensible rate limits. It does not keep raw visitor IP addresses, and subscriber data can be removed through the Admin when needed.
 
 Campaign delivery stays disabled until the email provider and sender details are configured. 
 

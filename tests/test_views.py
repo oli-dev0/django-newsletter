@@ -1,11 +1,22 @@
+import re
+import time
+
+from django.core.signing import dumps
 from django.test import Client, TestCase, override_settings
 from django.utils import translation
 
 from post_office.models import Email
 
+from apps.newsletter.abuse import FORM_TOKEN_SALT
 from apps.newsletter.models import NewsletterSite, Subscription
 from apps.newsletter.services import subscribe
 from apps.newsletter.tokens import make_confirmation_token
+
+
+def human_post(email, **extra):
+    """Form data as a person sends it: the page was opened a minute before submitting."""
+    token = dumps({'nonce': 'test-nonce', 'issued_at': int(time.time()) - 60}, salt=FORM_TOKEN_SALT)
+    return {'email': email, 'form_token': token, **extra}
 
 
 @override_settings(
@@ -55,7 +66,7 @@ class NewsletterViewTests(TestCase):
         self.assertEqual(response['Referrer-Policy'], 'same-origin')
         response = self.client.post(
             '/en/newsletter/product_site/subscribe/',
-            {'email': 'person@example.com'},
+            human_post('person@example.com'),
             HTTP_HOST='product.localhost',
         )
         self.assertRedirects(response, '/en/newsletter/product_site/subscribe/?result=check-email')
@@ -153,12 +164,12 @@ class NewsletterViewTests(TestCase):
     def test_subscription_rate_limit_records_only_allowed_attempts(self):
         first = self.client.post(
             '/en/newsletter/product_site/subscribe/',
-            {'email': 'person@example.com'},
+            human_post('person@example.com'),
             HTTP_HOST='product.localhost',
         )
         second = self.client.post(
             '/en/newsletter/product_site/subscribe/',
-            {'email': 'person@example.com'},
+            human_post('person@example.com'),
             HTTP_HOST='product.localhost',
         )
 
@@ -180,10 +191,7 @@ class NewsletterViewTests(TestCase):
     def test_honeypot_submission_has_no_persistent_or_email_side_effect(self):
         response = self.client.post(
             '/en/newsletter/product_site/subscribe/',
-            {
-                'email': 'person@example.com',
-                'company': 'Automated submission',
-            },
+            human_post('person@example.com', company='Automated submission'),
             HTTP_HOST='product.localhost',
         )
 
@@ -194,6 +202,30 @@ class NewsletterViewTests(TestCase):
         self.assertEqual(Subscription.objects.count(), 0)
         self.assertEqual(self.site.subscription_attempts.count(), 0)
         self.assertEqual(Email.objects.count(), 0)
+
+    def test_rushed_or_tokenless_submission_must_answer_the_sum_before_any_email(self):
+        url = '/en/newsletter/product_site/subscribe/'
+        challenge = self.client.post(url, {'email': 'person@example.com'}, HTTP_HOST='product.localhost')
+
+        self.assertEqual(challenge.status_code, 200)
+        self.assertContains(challenge, 'name="verification_answer"')
+        self.assertEqual(Subscription.objects.count(), 0)
+        self.assertEqual(Email.objects.count(), 0)
+
+        first, second = map(int, re.match(r'(\d+) \+ (\d+)', challenge.context['verification_question']).groups())
+        form = challenge.context['form']
+        answer = {
+            'email': 'person@example.com',
+            'form_token': form['form_token'].value(),
+            'verification_token': form['verification_token'].value(),
+        }
+        wrong = self.client.post(url, {**answer, 'verification_answer': first + second + 1}, HTTP_HOST='product.localhost')
+        self.assertContains(wrong, 'That verification was not completed.')
+        self.assertEqual(Email.objects.count(), 0)
+
+        right = self.client.post(url, {**answer, 'verification_answer': first + second}, HTTP_HOST='product.localhost')
+        self.assertRedirects(right, f'{url}?result=check-email')
+        self.assertEqual(Email.objects.count(), 1)
 
     def test_inactive_site_never_renders_or_processes_a_subscription_form(self):
         self.site.is_active = False
@@ -231,10 +263,7 @@ class NewsletterViewTests(TestCase):
         )
         accepted = csrf_client.post(
             '/en/newsletter/product_site/subscribe/',
-            {
-                'email': 'person@example.com',
-                'csrfmiddlewaretoken': page.cookies['csrftoken'].value,
-            },
+            human_post('person@example.com', csrfmiddlewaretoken=page.cookies['csrftoken'].value),
             HTTP_HOST='product.localhost',
         )
 

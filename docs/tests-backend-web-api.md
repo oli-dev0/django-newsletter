@@ -2,7 +2,7 @@
 
 ## Included coverage
 
-The extracted `tests/` folder contains 149 Django test methods:
+The extracted `tests/` folder contains 150 Django test methods:
 
 | File | Tests | Main coverage |
 | --- | ---: | --- |
@@ -11,7 +11,7 @@ The extracted `tests/` folder contains 149 Django test methods:
 | `test_email_templates.py` | 24 | Explicit families, fallback, safe failures, preview privacy, fail-closed workflows, and unsubscribe-link contracts |
 | `test_images.py` | 14 | Upload validation, WebP conversion, stable paths, replacement, removal, restoration, snapshots, and permission scoping |
 | `test_services.py` | 30 | Site validation, consent transitions, rendering, sanitization, queueing, quotas, retries, leases, and privacy deletion |
-| `test_views.py` | 11 | Safe states, localized links, validation, throttling, honeypot, inactive sites, CSRF, and host isolation |
+| `test_views.py` | 12 | Safe states, localized links, validation, throttling, honeypot, human check, inactive sites, CSRF, and host isolation |
 | `test_commands.py` | 3 | Lease exclusion, release, and cleanup |
 | `test_webhooks.py` | 5 | Parsing, signatures, unsubscribe synchronization, idempotency, and site isolation |
 | `test_tokens.py` | 2 | Exact confirmation expiry boundary and token-purpose separation |
